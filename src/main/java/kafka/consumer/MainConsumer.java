@@ -1,5 +1,6 @@
 package kafka.consumer;
 
+import kafka.entity.User;
 import org.apache.kafka.clients.consumer.*;
 
 import java.time.Duration;
@@ -12,17 +13,20 @@ public class MainConsumer {
         consumerConfig.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
         consumerConfig.put(ConsumerConfig.GROUP_ID_CONFIG, "test-group");
         consumerConfig.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, "org.apache.kafka.common.serialization.VoidDeserializer");
-        consumerConfig.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, "org.apache.kafka.common.serialization.StringDeserializer");
+        consumerConfig.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, "kafka.entity.UserDeserializer");
 
-        try (Consumer<Void, String> consumer = new KafkaConsumer<>(consumerConfig)) {
+        try (Consumer<Void, User> consumer = new KafkaConsumer<>(consumerConfig)) {
             String topic = "study-topic";
             consumer.subscribe(List.of(topic));
             while (true) {
-                ConsumerRecords<Void, String> records = consumer.poll(Duration.ofMillis(100));
-                for (ConsumerRecord<Void, String> record : records) {
-                    System.out.printf("Recevied message: topic - %s, offset - %s, message - %s", record.topic(), record.offset(), record.value());
+                ConsumerRecords<Void, User> records = consumer.poll(Duration.ofMillis(100));
+                for (ConsumerRecord<Void, User> record : records) {
+                    System.out.printf("Recevied message: topic - %s, offset - %s, message - %s\n", record.topic(), record.offset(), record.value());
+                    User user = record.value();
 
-                    if (record.value().equals("exit")) {
+                    System.out.println(user);
+
+                    if (user.getName().equals("exit")) {
                         consumer.close();
                         return;
                     }
