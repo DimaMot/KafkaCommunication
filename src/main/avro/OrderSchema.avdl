@@ -1,0 +1,17 @@
+@namespace("kafka.entity.avro")
+protocol OrderProtocol {
+    record Order {
+        string orderId;
+        string customerName;
+        array<Product> products;
+        float total;
+        timestamp_ms timestamp;
+        string? comment;
+    }
+
+    record Product {
+        string productId;
+        string name;
+        float price;
+    }
+}
